@@ -14,6 +14,7 @@
 
 #warning Building for RT Node Xing
 
+#include "IO_ServoESP.h"
 
 HAL(ServoESP, 100, 2, 18, 19)
 HAL(NVSMap,1000)  // maps over nvs0..255
@@ -24,8 +25,9 @@ DONE
 
 CONFIGURE_DIALOG("RosscoeTrain Xing Node",myRTXingConfig)
 
-SERVO_TURNOUT(1, 100, NVS(1), NVS(2), Instant + NVS(3), HIDDEN)             //
-SERVO_TURNOUT(2, 101, NVS(5), NVS(6), Instant + NVS(7), HIDDEN)             //
+
+SERVO_TURNOUT(1000, 100, NVS(1), NVS(2), Instant + NVS(3) - 1, HIDDEN)             //
+SERVO_TURNOUT(1001, 101, NVS(5), NVS(6), Instant + NVS(7) - 1, HIDDEN)             //
 
 VIRTUAL_TURNOUT(NVS(0), "Level Crossing")           // activate crossing
 VIRTUAL_TURNOUT(NVS(0) + 1, NVST(4))                 // servo 1
@@ -51,8 +53,8 @@ DONE
 
 ONCLOSE(NVS(0))\
  PRINT("Deactivate crossing")\
- CLOSE(2)\
- CLOSE(1)\
+ CLOSE(1001)\
+ CLOSE(1000)\
  DELAY(NVS(14))\
  RESET(15)\
  RESET(16)\
@@ -66,26 +68,51 @@ ONTHROW(NVS(0))\
  DELAY(NVS(9))\
  BLINK(17,NVS(11), NVS(12))\
  DELAY(NVS(13))\
- THROW(1)\
- THROW(2)\
+ THROW(1000)\
+ THROW(1001)\
  DONE
+
+
+/*
+ONCLOSE(NVS(0))\
+ PRINT("Deactivate crossing")\
+ CLOSE(1001)\
+ CLOSE(1000)\
+ DELAY(2000)\
+ RESET(15)\
+ RESET(16)\
+ RESET(17)\
+ DONE
+
+ONTHROW(NVS(0))\
+ PRINT("Activate crossing")\
+ SET(15)\
+ BLINK(16, NVS(9), NVS(10))\
+ DELAY(500)\
+ BLINK(17,NVS(11), NVS(12))\
+ DELAY(2000)\
+ THROW(1000)\
+ THROW(1001)\
+ DONE
+*/
+
 
 ONCLOSE(NVS(0) + 1)\
  PRINT("Servo 1 close")\
- CLOSE(1)\
+ CLOSE(1000)\
  DONE
 ONTHROW(NVS(0) + 1)\
  PRINT("Servo 1 throw")\
- THROW(1)\
+ THROW(1000)\
  DONE
 
 ONCLOSE(NVS(0) + 2)\
  PRINT("Servo 2 close")\
- CLOSE(2)\
+ CLOSE(1001)\
  DONE
 ONTHROW(NVS(0) + 2)\
  PRINT("Servo 2 throw")\
- THROW(2)\
+ THROW(1001)\
  DONE
 
 ONCLOSE(NVS(0) + 3)\

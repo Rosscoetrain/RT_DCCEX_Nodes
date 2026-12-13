@@ -1,3 +1,4 @@
+<!--
 /*
  *
  * @file myRTEXTurntableConfig.html.cpp
@@ -8,26 +9,14 @@
  *  © 2026 Ross Scanlon
  *
  */
+-->
 
-#ifndef MYRTEXTURNTABLECONFIG_HTML_CPP
-#define MYRTEXTURNTABLECONFIG_HTML_CPP
-
-#ifdef DCCEX_NODE_NANO_EXTURNTABLE
-
-#include <Arduino.h>
-
-extern const char myRTTurntableConfig_html[]=R"HEAD(
 <style>
-)HEAD"
 
-#include "myRTCssTooltips.h"
+<!--%%%INCLUDE myRTCssTooltips.css INCLUDE%%%-->
+<!--%%%INCLUDE myRTCssNvs.css INCLUDE%%%-->
+<!--%%%INCLUDE myRTCssCustomConfirm.css INCLUDE%%%-->
 
-#include "myRTCssNvs.h"
-
-#include "myRTCssCustomConfirm.h"
-
-
-R"HTML(
 </style>
 
 <div id="custom-confirm-overlay" class="confirm-overlay hidden">
@@ -40,27 +29,69 @@ R"HTML(
   </div>
 </div>
 
+<div id="help-overlay" class="confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="confirm-box help-dialog">
+    <button id="help-close" class="help-close" type="button" aria-label="Close help">&times;</button>
+    <h2 id="help-title">RT EX Turntable Tracks Configuration Help</h2>
+    <p>This is where you can setup the steps for each of your tracks.</p>
+    <p>Select a track from the Turntable/traverser track: dropdown box.</p>
+    <p>The current steps for the track will be displayed in the Track Steps: input box.</p>
+    <p>The angle for the track will be displayed in the Track Angle: input box.</p>
+    <p>The description for the track will be displayed in the Description: input box.</p>
+    <p>The track steps, angle and description can be modified if needed.</p>
+    <p>Once you have the tracks steps and description set as you want.<br/>
+       Click Save to save the changes to NVS and they will continue to be used unless you reset to defaults.</p>
+    <p>By clicking on the Move to Track button the turntable will move to the currently selected track.</p>
+    <p>By clicking on the Move to Steps button the turntable will move to the currently displayed step position.</p>
+
+<!--    <a href="https://rosscoe.com/" target="_blank" rel="noopener noreferrer">RT Master Help</a>-->
+  </div>
+</div>
+
 <div class="nvs-editor">
   <!-- Top Right Corner Button -->
   <button class="btn-secondary btn-restore-defaults" onclick="restoreDefaults()">Restore Defaults</button>
 
-  <div class="form-group">
-    <label class="RT-label" for="base">Node Base Address:</label>
-    <div class="tooltip-wrapper" id="wrapper-base">
-      <input class="RT-input" type="number" id="base" min="1" max="32767" placeholder="e.g., 1000">
+  <div class="servo-flex-container">
+    <div class="servo-column">
+      <div class="form-group">
+        <label class="RT-label" for="trackNum">Turntable/traverser track:</label>
+        <div class="tooltip-wrapper" id="wrapper-trackNum">
+          <select class="RT-select" id="trackNum">
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="RT-label" for="trackSteps">Track steps: </label>
+        <div class="tooltip-wrapper" id="wrapper-trackSteps">
+          <input class="RT-input" type="number" id="trackSteps" min="1" max="32767" placeholder="100">
+        </div>
+      </div>
     </div>
-    <button class="btn-secondary" onclick="saveBaseAddressOnly()">Save Base Address Only</button>
+
+    <div class="servo-column">
+      <div class="form-group">
+        <label class="RT-label" for="trackAngle">Track angle: </label>
+        <div class="tooltip-wrapper" id="wrapper-trackAngle">
+          <input class="RT-input" type="number" id="trackAngle" min="0" max="360" placeholder="7.5">
+        </div>
+      </div>
+      <div class="form-group">
+          <label class="RT-label" for="description">Description:</label>
+          <div class="tooltip-wrapper" id="wrapper-description">
+            <input class="RT-input" type="text" id="description" placeholder="e.g Engine Shed Bay 1">
+          </div>
+      </div>
+    </div>
   </div>
 
   <div class="servo-flex-container">
   <!-- Column 1 -->
     <div class="servo-column">
       <div class="form-group">
-        <label class="RT-label" for="trackNum">Turntable/traverser track:</label>
-        <div class="tooltip-wrapper" id="wrapper-trackNum">
-          <select class="RT-select" id="trackNum">
-             <!-- Generated dynamically via JS for 1-48 -->
-          </select>
+        <label class="RT-label" for="trackMoveNumber">Move to Track</label>
+        <div class="tooltip-wrapper" id="wrapper-trackMoveNumber">
+         <button id="trackMoveNumber" >Move to Track</button>
         </div>
       </div>
     </div>
@@ -68,180 +99,39 @@ R"HTML(
   <!-- Column 2 -->
     <div class="servo-column">
       <div class="form-group">
-        <label class="RT-label" for="trackSteps">Track steps: </label>
-        <div class="tooltip-wrapper" id="wrapper-trackSteps">
-          <input class="RT-input" type="number" id="trackSteps" min="1" max="32767" placeholder="100">
+        <label class="RT-label" for="trackMoveSteps">Move to steps</label>
+        <div class="tooltip-wrapper" id="wrapper-trackMoveSteps">
+         <button id="trackMoveSteps" >Move to steps</button>
         </div>
-      </div>
-      <div class="form-group">
-          <label class="RT-label" for="description">Description:</label>
-          <div class="tooltip-wrapper" id="wrapper-description">
-            <input class="RT-input" type="text" id="description" placeholder="e.g Coal Yard Turnout">
-          </div>
       </div>
     </div>
   </div>
 
-  <div class="servo-flex-container">
-
-    <div class="servo-column">
-
-      <div class="form-group">
-        <label class="RT-label" for="maximumspeed">Maximum Speed: </label>
-        <div class="tooltip-wrapper" id="wrapper-maximumspeed">
-          <input class="RT-input" type="number" id="maximumspeed" min="100" max="1000" placeholder="200">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="RT-label" for="sanitysteps">Sanity Steps: </label>
-        <div class="tooltip-wrapper" id="wrapper-sanitysteps">
-          <input class="RT-input" type="number" id="sanitysteps" min="1" max="32767" placeholder="30000">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="RT-label" for="phaseswitchangle">Phase Switching Angle</label>
-        <div class="tooltip-wrapper" id="wrapper-phaseswitchangle">
-          <input class="RT-input" type="number" id="phaseswitchangle" min="1" max="179" placeholder="25">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="RT-label" for="ledslowflash">Led Slow Flash Rate</label>
-        <div class="tooltip-wrapper" id="wrapper-ledslowflash">
-          <input class="RT-input" type="number" id="ledslowflash" min="1" max="5000" placeholder="25">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="RT-label" for="sensordebounce">Sensor Debounce</label>
-        <div class="tooltip-wrapper" id="wrapper-sensordebounce">
-          <input class="RT-input" type="number" id="sensordebounce" min="1" max="1000" placeholder="10">
-        </div>
-      </div>
-
-    </div>
-
-    <div class="servo-column">
-
-      <div class="form-group">
-        <label class="RT-label" for="acceleration">Acceleration: </label>
-        <div class="tooltip-wrapper" id="wrapper-acceleration">
-          <input class="RT-input" type="number" id="acceleration" min="1" max="100" placeholder="25">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="RT-label" for="homesensitivity">Home Sensitivity: </label>
-        <div class="tooltip-wrapper" id="wrapper-homesensitivity">
-          <input class="RT-input" type="number" id="homesensitivity" min="1" max="1000" placeholder="600">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="RT-label" for="gearingfactor">Gearing Factor</label>
-        <div class="tooltip-wrapper" id="wrapper-gearingfactor">
-          <input class="RT-input" type="number" id="gearingfactor" min="1" max="180" placeholder="45">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="RT-label" for="ledfastflash">Led Fast Flash Rate</label>
-        <div class="tooltip-wrapper" id="wrapper-ledfastflash">
-          <input class="RT-input" type="number" id="ledfastflash" min="1" max="5000" placeholder="25">
-        </div>
-      </div>
-
-
-    </div>
-  </div>
-  <div class="servo-flex-container">
-
-    <div class="servo-column">
-      <div class="form-group">
-        <label class="RT-label" for="operatingmode">Operating mode</label>
-        <div class="tooltip-wrapper" id="wrapper-operatingmode">
-          <select class="RT-select" id="operatingmode" name="operatingmode"></select>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="RT-label" for="phaseswitchmode">Phase Switch Mode</label>
-        <div class="tooltip-wrapper" id="wrapper-phaseswitchmode">
-          <select class="RT-select" id="phaseswitchmode" name="phaseswitchmode"></select>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="RT-label" for="invertstep">Invert Stepper Step pin</label>
-        <div class="tooltip-wrapper" id="wrapper-invertstep">
-          <select class="RT-select" id="invertstep" name="invertstep"></select>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="RT-label" for="invertdirection">Invert stepper direction pin</label>
-        <div class="tooltip-wrapper" id="wrapper-invertdirection">
-          <select class="RT-select" id="invertdirection" name="invertdirection"></select>
-        </div>
-      </div>
-
-    </div>
-
-    <div class="servo-column">
-      <div class="form-group">
-        <label class="RT-label" for="rotationmode">Rotation Mode</label>
-        <div class="tooltip-wrapper" id="wrapper-rotationmode">
-          <select class="RT-select" id="rotationmode" name="rotationmode"></select>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="RT-label" for="invertenable">Invert stepper enable pin</label>
-        <div class="tooltip-wrapper" id="wrapper-invertenable">
-          <select class="RT-select" id="invertenable" name="invertenable"></select>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="RT-label" for="stepperoutput">Stepper outputs active</label>
-        <div class="tooltip-wrapper" id="wrapper-stepperoutput">
-          <select class="RT-select" id="stepperoutput" name="stepperoutput"></select>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="RT-label" for="extraoutputs">Enable extra outputs</label>
-        <div class="tooltip-wrapper" id="wrapper-extraoutputs">
-          <select class="RT-select" id="extraoutputs" name="extraoutputs"></select>
-        </div>
-      </div>
-
-    </div>
-  </div>
 
   <div id="status"></div>
   <div id="help_link"><a href="https://rosscoe.com" target="new">Help</a></div>
 </div>
-)HTML"
 
-R"JSS1(
 <script>
 (function() {
 
 
-)JSS1"
+// array with tooltips, nvs number, boot required and select type
 
-//java script variables need to go in the JSS1 section above
+  const tooltips = [
+    { id: 'trackNum', text: 'Select a track to edit.'},
+    { id: 'trackSteps', text: 'Enter the track steps for the stepper motor.'},
+    { id: 'trackAngle', text: 'Enter the track angle, this is used on visual displays.\nThe number entered is the angle * 10.'},
+    { id: 'description', text: 'The description for this turntable/traverser track.'},
+    { id: 'trackMoveSteps', text: 'Move the turntable to the steps position.'},
+    { id: 'trackMoveNumber', text: 'Move the turntable to the track number.'},
+  ];
 
-#include "myRTJssStandardFunctions.h"
 
-//node specific functions go in the JSS2 section below
+<!--%%%INCLUDE myRTJssStandardFunctions.js INCLUDE%%%-->
 
-//after NVSTable[] = ; add applicable values for the defaults
+//node specific functions go in the section below
 
-R"JSS2(
   async function restoreDefaults() {
     setStatus("Restoring Factory Defaults", "orange");
     const confirmAction = await showCustomConfirm("Are you sure you want to restore all NVS to their default settings?");
@@ -280,6 +170,7 @@ R"JSS2(
       NVSTable[31] = 1;
       NVSTable[32] = 2;
       NVSTable[33] = 1;
+      NVSTable[34] = "My EX Turntable";
       NVSTable[32001] = "";
       NVSTable[32002] = "";
       NVSTable[32003] = "RT_ESP32_Turntable";
@@ -289,7 +180,8 @@ R"JSS2(
 
       for(let i = 0; i < 48; i++) {
         NVSTable[40 + i] = (i + 1) * 100;
-        NVSTable[90 + i] = "Track " + (i + 1);
+        NVSTable[90 + i] = (i + 1) * 75;
+        NVSTable[190 + i] = "Track " + (i + 1);
       }
       console.log("Defaults restored successfully.");
       saveNvsValues();
@@ -299,82 +191,70 @@ R"JSS2(
     }
   }
 
-
-// array with tooltips, nvs number, boot required and select type
-
-  const tooltips = [
-    { id: 'base', text: 'Set the base address for your DCC-EX node.', nvs: 0 , bootReq: true},
-    { id: 'maximumspeed', text: 'Set the maximum speed for the stepper motor.', nvs: 13, bootReq: true},
-    { id: 'acceleration', text: 'Set the acceleration for the stepper motor.', nvs: 14, bootReq: true},
-    { id: 'sanitysteps', text: 'Maximum number of steps used for homing/calibration.', nvs: 16, bootReq: true},
-    { id: 'homesensitivity', text: 'Minimum number of steps from home for homing/calibration.', nvs: 17, bootReq: true},
-    { id: 'phaseswitchangle', text: 'Automatic phase switch angle in degrees.', nvs: 18, bootReq: true},
-    { id: 'gearingfactor', text: 'Mechanical gearing factor for turntable.', nvs: 19, bootReq: true},
-    { id: 'ledslowflash', text: 'The on/off time for the led slow flash rate mS.', nvs: 24, bootReq: true},
-    { id: 'ledfastflash', text: 'The on/off time for the led fast flash rate mS.', nvs: 25, bootReq: true},
-    { id: 'sensordebounce', text: 'Debounce delay for mechanical sensors in mS.', nvs: 23, bootReq: true},
-    { id: 'operatingmode', text: 'Operating mode (Turntable or Traverser).', nvs: 26, bootReq: true, type: 'tttype'},
-    { id: 'rotationmode', text: 'Select the perfered rotation mode.', nvs: 27, bootReq: true, type: 'direction'},
-    { id: 'phaseswitchmode', text: 'Automatic or manual phase switch.', nvs: 28, bootReq: true, type: 'enable'},
-    { id: 'invertdirection', text: 'Invert the stepper direction pin.', nvs: 29, bootReq: true, type: 'enable'},
-    { id: 'invertstep', text: 'Invert the stepper step pin.', nvs: 30, bootReq: true, type: 'enable'},
-    { id: 'invertenable', text: 'Invert the stepper enable pin.', nvs: 31, bootReq: true, type: 'enable'},
-    { id: 'stepperoutput', text: 'Keep stepper outputs on at idle.', nvs: 32, bootReq: true, type: 'enable'},
-    { id: 'extraoutputs', text: 'Enable the extra outputs.', nvs: 33, bootReq: true, type: 'enable'},
-    { id: 'trackNum', text: 'Select a track to edit.'},
-    { id: 'trackSteps', text: 'Enter the track steps for the stepper motor.'},
-    { id: 'description', text: 'The description for this turntable/traverser track.'},
-  ];
-
   setupTooltips(tooltips);
 
+  function loadNvsValue(nvs) {
+    return NVSTable[nvs] ?? 0;
+  }
 
-function loadNvsValue(nvs) {
-  return NVSTable[nvs] ?? 0;
-}
+  function loadSelectNvsValues(i) {
+    let offset = 40 + (i - 1);
+    let trackSteps = loadNvsValue(offset);
+    let trackAngle = loadNvsValue(offset + 50);
+    let description = loadNvsValue(offset + 150);
 
-function loadSelectNvsValues(i) {
-  let offset = 40 + (i - 1);
-  let trackSteps = loadNvsValue(offset);
-  let description = loadNvsValue(offset + 50);
-
-  document.getElementById("trackSteps").value = trackSteps;
-  document.getElementById("description").value = description;
-}
+    document.getElementById("trackSteps").value = trackSteps;
+    document.getElementById("trackAngle").value = trackAngle;
+    document.getElementById("description").value = description;
+  }
 
 // generate the track select options
 
-for (let i = 1; i <= 48; i++) {
-  let opt = document.createElement("option");
-  opt.value = i;
-  opt.innerText = "Track " + i;
-  document.getElementById("trackNum").appendChild(opt);
-  NVSBootNeeded[40 + (i - 1)] = true;
-}
 
-document.getElementById("trackNum").value = 1;
-loadSelectNvsValues(1);
+  for (let i = 1; i <= 48; i++) {
+    let opt = document.createElement("option");
+    opt.value = i;
+    opt.innerText = "Track " + i;
+    document.getElementById("trackNum").appendChild(opt);
+    NVSBootNeeded[40 + (i - 1)] = true;
+    NVSBootNeeded[90 + (i - 1)] = true;
+    NVSBootNeeded[190 + (i - 1)] = true;
+  }
+
+  document.getElementById("trackNum").value = 1;
+  loadSelectNvsValues(1);
+
 
 // event handler for the track select
-document.getElementById("trackNum").addEventListener('change', function() {
-  let currentNvs = parseInt(document.getElementById("trackNum").value, 10);
-  console.log("currenNvs " + currentNvs);
-  loadSelectNvsValues(currentNvs);
-});
+  document.getElementById("trackNum").addEventListener('change', function() {
+    let currentNvs = parseInt(document.getElementById("trackNum").value, 10);
+    console.log("currenNvs " + currentNvs);
+    loadSelectNvsValues(currentNvs);
+  });
 
+
+  document.getElementById("trackMoveNumber").addEventListener("click", function() {
+    sendCommand(`<I ${NVSTable[0]} ${parseInt(document.getElementById("trackNum").value, 10)} 0>`);
+  });
+
+  document.getElementById("trackMoveSteps").addEventListener("click", function () {
+    sendCommand(`<D TT ${NVSTable[0]} ${parseInt(document.getElementById("trackSteps").value, 10)} 0>`);
+  });
+
+  document.getElementById("trackSteps").addEventListener('change', function () {
+    if (typeof window.setConfigPanelDirty === 'function') {
+      window.setConfigPanelDirty(true);
+    }
+    let currentNvs = parseInt(document.getElementById("trackNum").value, 10) - 1;
+    NVSTable[40 + currentNvs] = parseInt(document.getElementById("trackSteps").value, 10)
+  });
 
 
 // Setup baseline interface fields
   setStatus(" ", "black");
 
-
-
-
-)JSS2"
-
 // this is the end of the jss and contains any functions that need to be added to the window
 
-R"JSSEND(
   window.saveBaseAddressOnly = saveBaseAddressOnly;
   window.restoreDefaults = restoreDefaults;
   window.setStatus = setStatus;
@@ -382,20 +262,10 @@ R"JSSEND(
 })();
 
 </script>
-)JSSEND";
-
-
-
-#endif
-
-#endif // MYRTEXTURNTABLECONFIG_HTML_H
-
-
-
-/* NOTES
+<!--/* NOTES
 
 |nvs| function                              | description                                                            | esp32-s3 default
-| 0 | EX-Turntable address                  | Virtual pin (vpin) where the device is located                         | 1
+| 0 | EX-Turntable id                       | id for the turntable in EXRail                                         | 1
 | 1 | Step pin                              | Step/ pulse output pin                                                 | 1
 | 2 | Direction pin                         | Direction output pin                                                   | 2
 | 3 | Enable pin                            | Stepper driver enable pin                                              | 3
@@ -429,9 +299,9 @@ R"JSSEND(
 | 31 | Invert enable                        | 1 = enabled, 2 = disabled                                              | 1
 | 32 | Keep stepper outputs enabled at idle | 1 = enabled, 2 = disabled                                              | 2
 | 33 | Extra outputs enabled                | 1 = enabled, 2 = disabled                                              | 1
+| 34 | Turntable description                | Description as used in EX-Rail                                         | My EX Turntable
 
 Boolean settings use 1/2 rather than 1/0 because the NVS table does not retain zero-valued entries.
-
 
 | 40 | Track 1                              | Stepper position for track 1                                           | 100
 | 41 | Track 2                              | Stepper position for track 2                                           | 200
@@ -482,6 +352,7 @@ Boolean settings use 1/2 rather than 1/0 because the NVS table does not retain z
 | 86 | Track 47                             | Stepper position for track 47                                          | 4700
 | 87 | Track 48                             | Stepper position for track 48                                          | 4900
 
-| 90 - 137 | Track 1 - 48                   | Description for track 1 to 48                                          | Track 1 - 48
+| 90 -137   | Track angle                    | Track angle for visual displays                                        | 0 - 3600 as per EX-Rail
+| 190 - 237 | Track 1 - 48                   | Description for track 1 to 48                                          | Track 1 - 48
 
-*/
+-->

@@ -1,4 +1,4 @@
-/*
+<!--/*
  *
  * @file myRTXingConfig.html.cpp
  *
@@ -8,26 +8,14 @@
  *  © 2026 Ross Scanlon
  *
  */
+-->
 
-#ifndef MYRTXINGCONFIG_HTML_CPP
-#define MYRTXINGCONFIG_HTML_CPP
-
-
-#ifdef DCCEX_NODE_XING
-#include <Arduino.h>
-
-extern const char myRTXingConfig_html[]=R"HEAD(
 <style>
-)HEAD"
 
-#include "myRTCssTooltips.h"
+<!--%%%INCLUDE myRTCssTooltips.css INCLUDE%%%-->
+<!--%%%INCLUDE myRTCssNvs.css INCLUDE%%%-->
+<!--%%%INCLUDE myRTCssCustomConfirm.css INCLUDE%%%-->
 
-#include "myRTCssNvs.h"
-
-#include "myRTCssCustomConfirm.h"
-
-
-R"HTML(
 </style>
 
 <div id="custom-confirm-overlay" class="confirm-overlay hidden">
@@ -37,6 +25,17 @@ R"HTML(
       <button id="confirm-cancel-btn" class="btn btn-cancel">No</button>
       <button id="confirm-ok-btn" class="btn btn-ok">Yes</button>
     </div>
+  </div>
+</div>
+
+<div id="help-overlay" class="confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="confirm-box help-dialog">
+    <button id="help-close" class="help-close" type="button" aria-label="Close help">&times;</button>
+    <h2 id="help-title">RT Master Help</h2>
+    <p>For detailed RT Xing documentation, open the online help:</p>
+    <p>For detailed RT Xing documentation, open the online help:</p>
+    <p>For detailed RT Xing documentation, open the online help:    For detailed RT Xing documentation, open the online help:</p>
+    <a href="https://rosscoe.com/Documents/RT_Pulse_Xing_32_operation_manual.pdf" target="_blank" rel="noopener noreferrer">RT Master Help</a>
   </div>
 </div>
 
@@ -126,6 +125,19 @@ R"HTML(
         <div class="tooltip-wrapper" id="wrapper-description2">
           <input class="RT-input" type="text" id="description2" placeholder="e.g Coal Yard Turnout">
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="servo-flex-container">
+    <div class="servo-column">
+      <div class="control-buttons">
+        <button class="cb" onclick="sendCommand(`<T ${NVSTable[0]} 0>`)">Deactivate Level Crossing</button>
+      </div>
+    </div>
+    <div class="servo-column">
+      <div class="control-buttons">
+        <button class="cb" onclick="sendCommand(`<T ${NVSTable[0]} 1>`)">Activate Level Crossing </button>
       </div>
     </div>
   </div>
@@ -259,9 +271,14 @@ R"HTML(
   <div id="status"></div>
   <div id="help_link"><a href="https://rosscoe.com" target="new">Help</a></div>
 </div>
-)HTML"
 
-R"JSS1(
+
+
+
+
+
+
+
 <script>
 (function() {
 
@@ -272,7 +289,7 @@ R"JSS1(
     { id: 'inactivePos1', text: 'Set the inactive (Close) position for servo 1 (100 - 500).' },
     { id: 'profile1', text: 'Set the movement profile for servo 1.' },
     { id: 'description1', text: 'Add a description for servo 1.' },
-    { id: 'acivePos2', text: 'Set the active (Thrown) position for servo 2 (100 - 500).' },
+    { id: 'activePos2', text: 'Set the active (Thrown) position for servo 2 (100 - 500).' },
     { id: 'inactivePos2', text: 'Set the inactive (Close) position for servo 2 (100 - 500).' },
     { id: 'profile2', text: 'Set the movement profile for servo 2.' },
     { id: 'description2', text: 'Add a description for servo 2.' },
@@ -284,17 +301,17 @@ R"JSS1(
     { id: 'holdDelay', text: 'Set the time after servos stop moving before leds stop flashing.' },
   ];
 
-)JSS1"
+//java script variables need to go in the section above
 
-//java script variables need to go in the JSS1 section above
+<!--%%%INCLUDE myRTJssStandardFunctions.js INCLUDE%%%-->
 
-#include "myRTJssStandardFunctions.h"
-
-//node specific functions go in the JSS2 section below
+//node specific functions go in the section below
 
 //after NVSTable[0] = 1; add applicable values for the defaults
 
-R"JSS2(
+
+//node specific functions go in the section below
+
 async function restoreDefaults() {
   setStatus("Restoring Factory Defaults", "orange");
   const confirmAction = await showCustomConfirm("Are you sure you want to restore all NVS to their default settings?");
@@ -302,11 +319,11 @@ async function restoreDefaults() {
     NVSTable[0] = 1;
     NVSTable[1] = 150;
     NVSTable[2] = 500;
-    NVSTable[3] = 0;
+    NVSTable[3] = 1;
     NVSTable[4] = "Servo 1";
     NVSTable[5] = 150;
     NVSTable[6] = 500;
-    NVSTable[7] = 0;
+    NVSTable[7] = 1;
     NVSTable[8] = "Servo 2";
     NVSTable[9] = 1000;
     NVSTable[10] = 500;
@@ -317,7 +334,7 @@ async function restoreDefaults() {
     NVSTable[32001] = "";
     NVSTable[32002] = "";
     NVSTable[32003] = "RT_ESP32_Xing";
-    NVSTable[32004] = "rt-esp32";
+    NVSTable[32004] = "resort1234";
     NVSTable[32005] = "RT-NODE-XING";
     NVSTable[32009] = 0;
 
@@ -332,11 +349,11 @@ async function restoreDefaults() {
   document.getElementById("baseAddress").value = NVSTable[0];
   document.getElementById("activePos1").value = NVSTable[1];
   document.getElementById("inactivePos1").value = NVSTable[2];
-  document.getElementById('profile1').selectedIndex = NVSTable[3];
+  document.getElementById('profile1').selectedIndex = NVSTable[3] - 1;
   document.getElementById("description1").value = NVSTable[4];
   document.getElementById("activePos2").value = NVSTable[5];
   document.getElementById("inactivePos2").value = NVSTable[6];
-  document.getElementById('profile2').selectedIndex = NVSTable[7];
+  document.getElementById('profile2').selectedIndex = NVSTable[7] - 1;
   document.getElementById("description2").value = NVSTable[8];
   document.getElementById("onTime1").value = NVSTable[9];
   document.getElementById("offTime1").value = NVSTable[10];
@@ -345,9 +362,6 @@ async function restoreDefaults() {
   document.getElementById("startDelay").value = NVSTable[13];
   document.getElementById("holdDelay").value = NVSTable[14];
 
-
-
-// Setup baseline interface fields
   setStatus(" ", "black");
   NVSBootNeeded[0] = true;
   NVSBootNeeded[1] = true;
@@ -379,7 +393,7 @@ async function restoreDefaults() {
   });
 
   document.getElementById("profile1").addEventListener('change', function() {
-    NVSTable[3] = parseInt(document.getElementById("profile1").value, 10);
+    NVSTable[3] = parseInt(document.getElementById("profile1").value, 10) + 1;
     window.setConfigPanelDirty(true);
   });
 
@@ -401,7 +415,7 @@ async function restoreDefaults() {
   });
 
   document.getElementById("profile2").addEventListener('change', function() {
-    NVSTable[7] = parseInt(document.getElementById("profile2").value, 10);
+    NVSTable[7] = parseInt(document.getElementById("profile2").value, 10) + 1;
     window.setConfigPanelDirty(true);
   });
 
@@ -440,12 +454,7 @@ async function restoreDefaults() {
   });
 
 
-
-)JSS2"
-
 // this is the end of the jss and contains any functions that need to be added to the window
-
-R"JSSEND(
 
   setupTooltips(tooltips);
 
@@ -453,14 +462,13 @@ R"JSSEND(
   window.restoreDefaults = restoreDefaults;
   window.setStatus = setStatus;
   window.sendCommand = sendCommand;
+//  window.tooltips = tooltips;
 })();
 
 </script>
-)JSSEND";
 
 
-
-/*
+<!--
 NOTES:
 
 NVSTable[]
@@ -483,7 +491,18 @@ NVSTable[]
 13= Start delay
 14= Hold delay
 
-*/
-#endif
 
-#endif // MYRTXINGCONFIG_HTML_CPP
+32000= 
+32001= STA ssid
+32002= STA password
+32003= AP ssid
+32004= AP password
+32005= Hostname
+32006= hide ssid
+32007= wifi channel
+32008= 
+32009= 
+32010= node group 4th octet of UDP address
+-->
+
+

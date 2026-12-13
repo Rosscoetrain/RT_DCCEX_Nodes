@@ -12,9 +12,6 @@
 #include "NVSTable.h"
 
 
-//CONFIGURE_DIALOG("RosscoeTrain Wifi Setup",myRTWifiDialog)
-
-
 #if defined(DCCEX_NODE_DUAL) || defined(DCCEX_NODE_NANO_DUAL)
 
 AUTOSTART
@@ -42,11 +39,6 @@ DONE
 
 #endif
 
-/*
-DELAY stealth from UKBloke(aka Chris)
-STEALTH(delayMe(NVSTable::nvs[27]);)
-https://discord.com/channels/713189617066836079/1520043886083313674/1533743820217516052
-*/
 
 #ifdef DCCEX_NODE_DUAL
 #ifdef PCB_REV_B

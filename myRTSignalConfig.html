@@ -1,0 +1,156 @@
+<!--
+/*
+ *
+ * @file myRTSignalConfig.html.cpp
+ *
+ */
+
+ /*
+ *  © 2026 Ross Scanlon
+ *
+ */
+-->
+<style>
+
+<!--%%%INCLUDE myRTCssTooltips.css INCLUDE%%%-->
+<!--%%%INCLUDE myRTCssNvs.css INCLUDE%%%-->
+<!--%%%INCLUDE myRTCssCustomConfirm.css INCLUDE%%%-->
+
+</style>
+
+<div id="custom-confirm-overlay" class="confirm-overlay hidden">
+  <div id="custom-confirm-box" class="confirm-box">
+    <p id="custom-confirm-message">Are you sure?</p>
+    <div class="confirm-buttons">
+      <button id="confirm-cancel-btn" class="btn btn-cancel">No</button>
+      <button id="confirm-ok-btn" class="btn btn-ok">Yes</button>
+    </div>
+  </div>
+</div>
+
+<div id="help-overlay" class="confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="confirm-box help-dialog">
+    <button id="help-close" class="help-close" type="button" aria-label="Close help">&times;</button>
+
+<!-- put the help text and title here.-->
+
+    <h2 id="help-title">RT Servo Help</h2>
+    <p></p>
+    <p></p>
+    <p>For detailed RT Servo documentation, open the online help:</p>
+    <a href="https://rosscoe.com" target="_blank" rel="noopener noreferrer">RT Servo Help</a>
+<!-- end of help dialog -->
+  </div>
+</div>
+
+<div class="nvs-editor">
+    <!-- Top Right Corner Button -->
+    <button class="btn-secondary btn-restore-defaults" onclick="restoreDefaults()">Restore Defaults</button>
+
+    <div class="form-group">
+        <label class="RT-label" for="baseAddress">Base Address:</label>
+        <input class="RT-input" type="number" id="baseAddress" min="1" max="5000" placeholder="e.g., 1000">
+        <button class="btn-secondary" onclick="saveBaseAddressOnly()">Save Base Address Only</button>
+    </div>
+
+    <div class="form-group">
+        <label class="RT-label" for="outputNum">Signal Output:</label>
+        <select class="RT-output-select" id="outputNum" onchange="">
+        </select>
+    </div>
+
+    <div id="status"></div>
+    <div id="help_link"><a href="https://rosscoe.com/shop/index.php?main_page=page&id=5" target="new">Help</a></div>
+
+</div>
+
+<script>
+  (function() {
+
+// Define the tooltip array with id matching criteria
+  const tooltips = [
+    { id: 'base', text: 'Set the base address for your DCC-EX node.' },
+    { id: 'output', text: 'Choose the output (1 to 8) to configure.'},
+  ];
+
+//java script variables need to go in the section above
+
+<!--%%%INCLUDE myRTJssStandardFunctions.js INCLUDE%%%-->
+
+//node specific functions go in the section below
+
+//after NVSTable[0] = 1; add applicable values for the defaults
+
+  function saveCurrentNvsValue(nvs, value) {
+    NVSTable[nvs] = value;
+  }
+
+
+async function restoreDefaults() {
+    setStatus("Restoring Factory Defaults", "orange");
+    const confirmAction = await showCustomConfirm("Are you sure you want to restore all NVS to their default settings?");
+    
+    if (confirmAction) {
+      NVSTable[0] = 1;
+      document.getElementById("baseAddress").value = NVSTable[0];
+
+      console.log("Defaults restored successfully.");
+      saveNvsValues();
+      setStatus("Factory Defaults Restored", "green");
+    } else {
+    setStatus("", "black");
+    }
+
+  }
+
+  for (let i = 1; i <= 8; i++) {
+    let opt = document.createElement("option");
+    opt.value = i;
+    opt.innerText = "Output " + i;
+    document.getElementById("outputNum").appendChild(opt)
+  }
+  
+  document.getElementById("outputNum").value = 1;
+
+  document.getElementById("outputNum").addEventListener('change', function() {
+      currentNvs = parseInt(document.getElementById("outputNum").value, 10);
+    });
+
+  setStatus("&nbsp;", "black");
+  document.getElementById("baseAddress").value = NVSTable[0];
+  document.getElementById("outputNum").value = 1;
+
+  const currentNvs = parseInt(document.getElementById("outputNum").value, 10);
+
+  window.restoreDefaults = restoreDefaults;
+  window.setStatus = setStatus;
+})();
+
+</script>
+
+<!--
+
+/*
+NOTES:
+
+NVSTable[]
+0 = base address
+1 = Signal 1 Type
+2 = Signal 2 Type
+3 = Signal 3 Type
+4 = Signal 4 Type
+5 = Signal 5 Type
+6 = Signal 6 Type
+7 = Signal 7 Type
+8 = Signal 8 Type
+9 = 
+10 = 
+11 = 
+12 = 
+13 = 
+14 = 
+15 = 
+16 = 
+
+*/
+-->

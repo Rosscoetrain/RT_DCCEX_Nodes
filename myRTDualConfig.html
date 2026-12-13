@@ -1,0 +1,174 @@
+<!--
+/*
+ *
+ * @file myRTDualConfig.html
+ *
+ */
+
+ /*
+ *  © 2026 Ross Scanlon
+ *
+ */
+-->
+
+<style>
+
+<!--%%%INCLUDE myRTCssTooltips.css INCLUDE%%%-->
+<!--%%%INCLUDE myRTCssNvs.css INCLUDE%%%-->
+<!--%%%INCLUDE myRTCssCustomConfirm.css INCLUDE%%%-->
+
+</style>
+
+<div id="custom-confirm-overlay" class="confirm-overlay hidden">
+  <div id="custom-confirm-box" class="confirm-box">
+    <p id="custom-confirm-message">Are you sure?</p>
+    <div class="confirm-buttons">
+      <button id="confirm-cancel-btn" class="btn btn-cancel">No</button>
+      <button id="confirm-ok-btn" class="btn btn-ok">Yes</button>
+    </div>
+  </div>
+</div>
+
+<div id="help-overlay" class="confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="confirm-box help-dialog">
+    <button id="help-close" class="help-close" type="button" aria-label="Close help">&times;</button>
+
+<!-- put the help text and title here.-->
+
+    <h2 id="help-title">RT Servo Help</h2>
+    <p></p>
+    <p></p>
+    <p>For detailed RT Servo documentation, open the online help:</p>
+    <a href="https://rosscoe.com" target="_blank" rel="noopener noreferrer">RT Servo Help</a>
+<!-- end of help dialog -->
+  </div>
+</div>
+
+
+<div class="nvs-editor">
+  <!-- Top Right Corner Button --> 
+  <button class="btn-secondary btn-restore-defaults" onclick="restoreDefaults()">Restore Defaults</button> 
+
+  <div class="form-group"> 
+    <label class="RT-label" for="baseAddress">Base Address:</label> 
+    <div class="tooltip-wrapper" id="wrapper-base">
+      <input class="RT-input" type="number" id="baseAddress" min="1" max="32760" placeholder="e.g., 1000"> 
+    </div>
+    <button class="btn-secondary" onclick="saveBaseAddressOnly()">Save Base Address Only</button> 
+  </div> 
+
+  <div class="form-group"> 
+    <label class="RT-label" for="outputNum">Board Output:</label> 
+    <div class="tooltip-wrapper" id="wrapper-output">
+      <select class="RT-output-select" id="outputNum" onchange=""> 
+        <!-- Generated dynamically via JS for 1-8 --> 
+      </select> 
+    </div>
+  </div> 
+
+  <div class="form-group"> 
+    <label class="RT-label" for="outputPulse">Output Pulse Length (10 - 10000mS):</label> 
+    <div class="tooltip-wrapper" id="wrapper-pulseTime">
+      <input class="RT-input" type="number" id="outputPulse" min="10" max="10000" placeholder="100"> 
+    </div>
+  </div> 
+
+  <div class="form-group"> 
+    <label class="RT-label" for="description">Description:</label> 
+    <div class="tooltip-wrapper" id="wrapper-description">
+      <input class="RT-input" type="text" id="description" placeholder="e.g Coal Yard Turnout"> 
+    </div>
+  </div> 
+
+  <div id="status"></div> 
+  <div id="help_link"><a href="https://rosscoe.com" target="new">Help</a></div> 
+</div>
+
+<script>
+(function() {
+
+// Define the tooltip array with id matching criteria
+  const tooltips = [
+    { id: 'base', text: 'Set the base address for your DCC-EX node.' },
+    { id: 'output', text: 'Choose the output (1 to 8) to configure.'},
+    { id: 'pulseTime', text: 'Set a pulse time between 10ms and 10,000ms. Values over 250ms require caution with solenoid turnouts.'},
+    { id: 'description', text: 'Enter a description for this turnout (optional).'}
+  ];
+
+//java script variables need to go in the section above
+
+<!--%%%INCLUDE myRTJssStandardFunctions.js INCLUDE%%%-->
+
+  async function restoreDefaults() {
+    setStatus("Restoring Factory Defaults", "orange");
+    const confirmAction = await showCustomConfirm("Are you sure you want to restore all NVSs to their default settings?");
+    if (confirmAction) {
+      NVSTable[0] = 1;
+      document.getElementById("baseAddress").value = NVSTable[0];
+      for (let i = 1; i <= 8;i++) {
+        NVSTable[1 + (i - 1) * 2] = 100;
+        NVSTable[2 + (i - 1) * 2] = "Turnout " + i;
+        document.getElementById("outputNum").value = 1;
+        document.getElementById("outputPulse").value = NVSTable[1];
+        document.getElementById("description").value = NVSTable[2];
+        console.log("Defaults restored successfully.");
+      }
+      for (let i = 17; i <= 255;i++) {
+        NVSTable[i] = 0;
+      }
+      saveNvsValues();
+    } else {
+    setStatus("", "black");
+    }
+  }
+
+
+
+  for (let i = 1; i <= 8; i++) {
+    let opt = document.createElement("option");
+    opt.value = i;
+    opt.innerText = "Output " + i;
+    document.getElementById("outputNum").appendChild(opt)
+    NVSBootNeeded[1 + (i - 1) * 2] = true;
+    NVSBootNeeded[2 + (i - 1) * 2] = true;
+  }
+
+  document.getElementById("outputNum").addEventListener('change', function() {
+    currentNvs = parseInt(document.getElementById("outputNum").value, 10);
+    document.getElementById("outputPulse").value = NVSTable[1 + (currentNvs - 1) * 2];
+    document.getElementById("description").value = NVSTable[2 + (currentNvs - 1) * 2];
+  });
+
+  document.getElementById("baseAddress").addEventListener('change', function() {
+    NVSTable[0] = parseInt(document.getElementById("baseAddress").value.trim());
+    window.setConfigPanelDirty(true);
+  });
+
+  document.getElementById("outputPulse").addEventListener('change', function() {
+    const outputPulse = parseInt(document.getElementById("outputPulse").value, 10);
+    if (outputPulse > 250) {
+      setStatus("Warning this pulse time (>250mS) needs to be used with caution on solenoid turnouts.", "orange");
+    } else {
+      setStatus("&nbsp;", "black");
+    }
+    saveCurrentNvsValue(1 + (currentNvs - 1) * 2, outputPulse);
+    window.setConfigPanelDirty(true);
+  });
+
+  document.getElementById("description").addEventListener('input', function() {
+    NVSTable[2 + (currentNvs - 1) * 2] = document.getElementById("description").value;
+    window.setConfigPanelDirty(true);
+  });
+
+  setStatus("&nbsp;", "black");
+  NVSBootNeeded = true;
+  document.getElementById("baseAddress").value = NVSTable[0];
+  document.getElementById("outputNum").value = 1;
+  document.getElementById("outputPulse").value = NVSTable[1];
+  document.getElementById("description").value = NVSTable[2];
+  let currentNvs = 1;
+  window.saveBaseAddressOnly = saveBaseAddressOnly;
+  window.restoreDefaults = restoreDefaults;
+  window.setStatus = setStatus;
+})();
+</script>

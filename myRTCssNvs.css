@@ -1,6 +1,6 @@
 /*
  *
- * @file myRTCSSNvs.h
+ * @file myRTCSSNvs.css
  *
  */
 
@@ -9,10 +9,6 @@
  *
  */
 
-#ifndef MYRTCSSNVS_H
-#define MYRTCSSNVS_H
-
-R"CSSNVS(
 /* --- Form Layout CSS Components --- */
 .nvs-editor {
   position: relative;
@@ -89,6 +85,7 @@ R"CSSNVS(
   width: 40%;         /*width: 100%; */
   padding: 6px;
 }
-)CSSNVS"
 
-#endif // MYRTCSSNVS_H
+a {
+  color: #FFFF00;
+}

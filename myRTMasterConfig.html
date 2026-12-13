@@ -1,0 +1,317 @@
+<!--/*
+ *
+ * @file myRTMasterConfig.html.cpp
+ *
+ */
+
+ /*
+ *  © 2026 Ross Scanlon
+ *
+ */
+-->
+
+<style>
+
+<!--%%%INCLUDE myRTCssTooltips.css INCLUDE%%%-->
+<!--%%%INCLUDE myRTCssNvs.css INCLUDE%%%-->
+<!--%%%INCLUDE myRTCssCustomConfirm.css INCLUDE%%%-->
+
+</style>
+
+<div id="custom-confirm-overlay" class="confirm-overlay hidden">
+  <div id="custom-confirm-box" class="confirm-box">
+    <p id="custom-confirm-message">Are you sure?</p>
+    <div class="confirm-buttons">
+      <button id="confirm-cancel-btn" class="btn btn-cancel">No</button>
+      <button id="confirm-ok-btn" class="btn btn-ok">Yes</button>
+    </div>
+  </div>
+</div>
+
+<!-- this is the help dialog
+// put help thext after <h2 ..> and before <a href ..>
+-->
+
+<div id="help-overlay" class="confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="confirm-box help-dialog">
+    <button id="help-close" class="help-close" type="button" aria-label="Close help">&times;</button>
+    <h2 id="help-title">RT Master Help</h2>
+    <p>Sensor group Base ID will be used for the SHARED_SENSOR settings for the node.</p>
+    <p>Sensor group i2c address is the i2c address for the group of sensors.</p>
+<!--    <p>For detailed RT Master documentation, open the online help:    For detailed RT Master documentation, open the online help:</p>
+    <a href="https://rosscoe.com" target="_blank" rel="noopener noreferrer">RT Master Help</a>-->
+  </div>
+</div>
+
+
+<div class="nvs-editor">
+    <!-- Top Right Corner Button -->
+    <button class="btn-secondary btn-restore-defaults" onclick="restoreDefaults()">Restore Defaults</button>
+
+    <div class="form-group">
+        <label class="RT-label" for="baseAddress1">Sensor group 1 Base ID:</label>
+        <div class="tooltip-wrapper"  id="wrapper-baseAddress1">
+          <input class="RT-input" type="number" id="baseAddress1" min="1" max="32767" placeholder="e.g., 1000">
+        </div>
+<!--        <button class="btn-secondary" onclick="saveBaseAddressOnly(1)">Save sensor group 1 ID Only</button>-->
+    </div>
+
+<div class="form-group">
+    <label class="RT-label" for="baseI2CAddress1">Sensor group 1 i2c address:</label>
+    <div class="tooltip-wrapper" id="wrapper-baseI2CAddress1">
+        <select class="RT-output-select" id="baseI2CAddress1">
+            <option value="32">0x20</option>
+            <option value="33">0x21</option>
+            <option value="34">0x22</option>
+            <option value="35">0x23</option>
+            <option value="36">0x24</option>
+            <option value="37">0x25</option>
+            <option value="38">0x26</option>
+            <option value="39">0x27</option>
+        </select>
+    </div>
+<!--    <button class="btn-secondary" onclick="saveBaseI2CAddressOnly(1)">Save sensor group 1 ID Only</button>-->
+</div>
+<!--
+    <div class="form-group">
+        <label class="RT-label" for="remoteSensor1">Remote Sensors:</label>
+        <div class="tooltip-wrapper" id="wrapper-remoteSensor">
+          <input type="checkbox" id="remoteSensor1">
+        </div>
+    </div>
+-->
+
+    <div class="form-group">
+        <label class="RT-label" for="baseAddress2">Sensor group 2 Base ID:</label>
+        <div class="tooltip-wrapper"  id="wrapper-baseAddress2">
+          <input class="RT-input" type="number" id="baseAddress2" min="1" max="32767" placeholder="e.g., 1000">
+        </div>
+<!--        <button class="btn-secondary" onclick="saveBaseAddressOnly(2)">Save sensor group 2 ID Only</button>-->
+    </div>
+
+<div class="form-group">
+    <label class="RT-label" for="baseI2CAddress2">Sensor group 2 i2c address:</label>
+    <div class="tooltip-wrapper" id="wrapper-baseI2CAddress2">
+        <select class="RT-output-select" id="baseI2CAddress2">
+            <option value="32">0x20</option>
+            <option value="33">0x21</option>
+            <option value="34">0x22</option>
+            <option value="35">0x23</option>
+            <option value="36">0x24</option>
+            <option value="37">0x25</option>
+            <option value="38">0x26</option>
+            <option value="39">0x27</option>
+        </select>
+    </div>
+<!--    <button class="btn-secondary" onclick="saveBaseI2CAddressOnly(2)">Save sensor group 1 ID Only</button>-->
+</div>
+
+<!--
+    <div class="form-group">
+        <label class="RT-label" for="outputNum">Select input/output group:</label>
+        <div class="tooltip-wrapper" id="wrapper-outputNum">
+          <select class="RT-output-select" id="outputNum">
+          </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="RT-label" for="remoteSensor2">Remote Sensors:</label>
+        <div class="tooltip-wrapper" id="wrapper-remoteSensor">
+          <input type="checkbox" id="remoteSensor2">
+        </div>
+    </div>
+-->
+
+
+    <div id="status"></div>
+    <div id="help_link"><a href="https://rosscoe.com" target="new" rel="noopener noreferrer">Help</a></div>
+</div>
+
+<script>
+(function() {
+
+// Define the tooltip array with id matching criteria
+  const tooltips = [
+    { id: 'baseAddress1', text: 'Set the base ID for sensor group 1.' },
+    { id: 'baseI2CAddress1', text: 'Select i2c address for sensor group 1.' },
+    { id: 'baseAddress2', text: 'Set the base ID for sensor group 2.' },
+    { id: 'baseI2CAddress2', text: 'Select i2c address for sensor group 2.' },
+//    { id: 'outputNum', text: 'Select the input/output group'},
+    { id: 'remoteSensor', text: 'Check for remote sensors or uncheck for JMRI sensors' }
+  ];
+
+
+//java script variables need to go in the JSS1 section above
+
+<!--%%%INCLUDE myRTJssStandardFunctions.js INCLUDE%%%-->
+
+//node specific functions go in the JSS2 section below
+
+//after NVSTable[0] = 1; add applicable values for the defaults
+
+async function restoreDefaults() {
+  setStatus("Restoring Factory Defaults", "orange");
+  const confirmAction = await showCustomConfirm("Are you sure you want to restore all NVS to their default settings?");
+  if (confirmAction) {
+    NVSTable[0] = 1;
+    NVSTable[1] = 1;
+    NVSTable[2] = 16;
+    NVSTable[11] = 0x20;
+    NVSTable[12] = 0x21;
+    document.getElementById('baseAddress1').value = NVSTable[1];
+    document.getElementById('baseAddress2').value = NVSTable[2];
+//    document.getElementById('outputNum').selectedIndex = 1;
+    document.getElementById('baseI2CAddress1').value = NVSTable[11];
+    document.getElementById('baseI2CAddress2').value = NVSTable[12];
+//    document.getElementById('').selectedIndex = NVSTable[];
+//    document.getElementById('').value = NVSTable[4];
+
+    console.log("Defaults restored successfully.");
+    saveNvsValues();
+    setStatus("Factory Defaults Restored", "green");
+  } else {
+  setStatus("", "black");
+  }
+}
+
+function loadSelectNvsValues(i) {
+  let offset = (i - 1) * 5;
+//  document.getElementById('').value = ;
+  if (NVSTable[offset + 3] == 1 )
+   {
+    document.getElementById('remoteSensor').checked = true;
+   }
+  else
+   {
+    document.getElementById('remoteSensor').checked = false;
+   }
+//  document.getElementById('').value = ;
+}
+
+// Event Bindings
+/*
+document.getElementById("outputNum").addEventListener('change', function() {
+  let currentNvs = parseInt(document.getElementById("outputNum").value, 10);
+  console.log("currenNvs " + currentNvs);
+  loadSelectNvsValues(currentNvs);
+});
+*/
+
+document.getElementById("baseAddress1").addEventListener('change', function() {
+  let currentNvs = parseInt(document.getElementById("baseAddress1").value, 10);
+  console.log("currenNvs " + currentNvs);
+  NVSTable[1] = parseInt(document.getElementById("baseAddress1").value, 10);
+  window.setConfigPanelDirty(true);
+});
+
+document.getElementById("baseAddress2").addEventListener('change', function() {
+  let currentNvs = parseInt(document.getElementById("baseAddress2").value, 10);
+  console.log("currenNvs " + currentNvs);
+  NVSTable[2] = parseInt(document.getElementById("baseAddress2").value, 10);
+  window.setConfigPanelDirty(true);
+});
+
+
+
+document.getElementById("baseI2CAddress1").addEventListener('change', function() {
+  let currentNvs = parseInt(document.getElementById("baseI2CAddress1").value, 10);
+  console.log("currenNvs " + currentNvs);
+  NVSTable[11] = parseInt(document.getElementById("baseI2CAddress1").value, 10);
+  window.setConfigPanelDirty(true);
+});
+
+document.getElementById("baseI2CAddress2").addEventListener('change', function() {
+  let currentNvs = parseInt(document.getElementById("baseI2CAddress2").value, 10);
+  console.log("currenNvs " + currentNvs);
+  NVSTable[12] = parseInt(document.getElementById("baseI2CAddress2").value, 10);
+  window.setConfigPanelDirty(true);
+});
+
+
+
+// Setup baseline interface fields
+  setStatus(" ", "black");
+  NVSBootNeeded[0] = true;
+  NVSBootNeeded[1] = true;
+  NVSBootNeeded[2] = true;
+  NVSBootNeeded[11] = true;
+  NVSBootNeeded[12] = true;
+
+  document.getElementById("baseAddress1").value = NVSTable[1];
+  document.getElementById("baseAddress2").value = NVSTable[2];
+  document.getElementById("baseI2CAddress1").value = NVSTable[11];
+  document.getElementById("baseI2CAddress2").value = NVSTable[12];
+
+
+
+/*
+// Initialise the 8 input/output groups
+for (let i = 1; i <= 8; i++) {
+  let opt = document.createElement("option");
+  opt.value = i;
+  opt.innerText = "Sensor Group " + i;
+  document.getElementById("outputNum").appendChild(opt);
+  NVSBootNeeded[1 + (i - 1) * 5] = true;
+  NVSBootNeeded[2 + (i - 1) * 5] = true;
+  NVSBootNeeded[3 + (i - 1) * 5] = true;
+  NVSBootNeeded[4 + (i - 1) * 5] = true;
+  NVSBootNeeded[5 + (i - 1) * 5] = true;
+}
+*/
+
+// this is the end of the jss and contains any functions that need to be added to the window
+
+
+  setupTooltips(tooltips);
+
+
+  window.saveBaseAddressOnly = saveBaseAddressOnly;
+  window.restoreDefaults = restoreDefaults;
+  window.setStatus = setStatus;
+})();
+
+/*
+NOTES:
+
+NVSTable[]
+0 = base address
+1 = TCA9555 1 start id
+2 = TCA9555 2 start id
+3 = TCA9555 3 start id
+4 = TCA9555 4 start id
+5 = TCA9555 5 start id
+6 = TCA9555 6 start id
+7 = TCA9555 7 start id
+8 = TCA9555 8 start id
+
+11 = I2c address for TCA9555 1
+12 = I2c address for TCA9555 2
+13 = I2c address for TCA9555 3
+14 = I2c address for TCA9555 4
+15 = I2c address for TCA9555 5
+16 = I2c address for TCA9555 6
+17 = I2c address for TCA9555 7
+18 = I2c address for TCA9555 8
+
+21 = INPUT or output TCA9555 1
+22 = JMRI or REMOTE TCA9555 1
+23 = INPUT or output TCA9555 2
+24 = JMRI or REMOTE TCA9555 2
+23 = INPUT or output TCA9555 3
+24 = JMRI or REMOTE TCA9555 3
+23 = INPUT or output TCA9555 4
+24 = JMRI or REMOTE TCA9555 4
+23 = INPUT or output TCA9555 5
+24 = JMRI or REMOTE TCA9555 5
+23 = INPUT or output TCA9555 6
+24 = JMRI or REMOTE TCA9555 6
+23 = INPUT or output TCA9555 7
+24 = JMRI or REMOTE TCA9555 7
+23 = INPUT or output TCA9555 8
+24 = JMRI or REMOTE TCA9555 8
+
+
+
+*/
+</script>

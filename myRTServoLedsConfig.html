@@ -1,4 +1,4 @@
-/*
+<!--/*
  *
  * @file myRTServoConfig.html.cpp
  *
@@ -7,107 +7,48 @@
  /*
  *  © 2026 Ross Scanlon
  *
+#include "myRTCssTooltips.h"
+
+#include "myRTCssNvs.h"
+
+#include "myRTCssCustomConfirm.h"
  */
+-->
 
-#if defined(DCCEX_NODE_SERVO) || defined(DCCEX_NODE_NANO_SERVO)
+<style>
 
-#ifndef MYRTSERVOLEDSCONFIG_HTML_CPP
-#define MYRTSERVOLEDSCONFIG_HTML_CPP
+<!--%%%INCLUDE myRTCssTooltips.css INCLUDE%%%-->
+<!--%%%INCLUDE myRTCssNvs.css INCLUDE%%%-->
+<!--%%%INCLUDE myRTCssCustomConfirm.css INCLUDE%%%-->
 
-#include <Arduino.h>
+</style>
 
-extern const char myRTServoLedsConfig_html[]=R"???(
+<div id="custom-confirm-overlay" class="confirm-overlay hidden">
+  <div id="custom-confirm-box" class="confirm-box">
+    <p id="custom-confirm-message">Are you sure?</p>
+    <div class="confirm-buttons">
+      <button id="confirm-cancel-btn" class="btn btn-cancel">No</button>
+      <button id="confirm-ok-btn" class="btn btn-ok">Yes</button>
+    </div>
+  </div>
+</div>
+
+<div id="help-overlay" class="confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="confirm-box help-dialog">
+    <button id="help-close" class="help-close" type="button" aria-label="Close help">&times;</button>
+
+<!-- put the help text and title here.-->
+
+    <h2 id="help-title">RT Servo Help</h2>
+    <p></p>
+    <p></p>
+    <p>For detailed RT Servo documentation, open the online help:</p>
+    <a href="https://rosscoe.com" target="_blank" rel="noopener noreferrer">RT Servo Help</a>
+
+  </div>
+</div>
 
 <div class="nvs-editor">
-  <style>
-    .nvs-editor {
-      position: relative;
-      padding-top: 40px; /* Added spacing so form elements don't overlap the absolute button */
-    }
-    
-    .nvs-editor .btn-restore-defaults {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .nvs-editor .form-group {
-      margin-bottom: 10px;
-    }
-    .nvs-editor label {
-      display: block;
-      margin-bottom: 4px;
-      font-weight: bold;
-    }
-    .nvs-editor input,
-    .nvs-editor select,
-    .nvs-editor button {
-      font: inherit;
-    }
-
-    #status { 
-      margin-top: 15px; 
-      font-weight: bold; 
-      text-align: center;
-    }
-    
-    .nvs-editor .RT-input {
-      width: 30%;
-      box-sizing: border-box;
-      font: inherit;
-      margin-bottom: 4px;
-    }
-    .nvs-editor .RT-output-select {
-      width: 30%;
-      box-sizing: border-box;
-      font: inherit;
-      margin-bottom: 4px;
-    }
-    .nvs-editor .RT-label {
-      width: 28%;
-      margin-bottom: 4px;
-      font-weight: bold;
-    }
-    .matrix-table {
-      border-collapse: collapse;
-      background-color: #ffffff;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    .matrix-table th {
-      background-color: #f1f1f1;
-      color: #333;
-      font-weight: bold;
-      padding: 12px;
-      border-bottom: 2px solid #ddd;
-      text-align: center;
-    }
-    .matrix-table th.row-header-label {
-      text-align: left;
-      min-width: 100px;
-    }
-    .matrix-table td {
-      padding: 10px 12px;
-      border-bottom: 1px solid #eee;
-      text-align: center;
-    }
-    .matrix-table td.row-label {
-      font-weight: bold;
-      text-align: left;
-      background-color: #fcfcfc;
-      border-right: 1px solid #eee;
-    }
-    .radio-cell {
-      cursor: pointer;
-    }
-    .radio-cell input {
-      cursor: pointer;
-      transform: scale(1.1);
-    }
-  </style>
 
   <!-- Top Right Corner Button -->
   <button class="btn-secondary btn-restore-defaults" onclick="restoreDefaults()">Restore Defaults</button>
@@ -133,6 +74,34 @@ extern const char myRTServoLedsConfig_html[]=R"???(
 
 <script>
   (function() {
+
+  // Define the tooltip array with id matching criteria
+  const tooltips = [
+    { id: 'base', text: 'Set the base address for your DCC-EX node.' }
+  ];
+
+<!--%%%INCLUDE myRTJssStandardFunctions.js INCLUDE%%%-->
+
+//node specific functions go in the section below
+
+//after NVSTable[0] = 1; add applicable values for the defaults
+
+    function restoreDefaults() {
+      setStatus("Restoring Factory Defaults", "orange");
+      const confirmAction = confirm("Are you sure you want to restore all NVS to their default settings?");
+    
+      if (confirmAction) {
+        for (let i = 0; i < 16;i++) {
+          NVSTable[baseNvs + i] = 1;
+          document.querySelector(`input[name="nvs_row_${i}"][value="1"]`).checked = true;
+        }
+        saveNvsValues();
+        
+        setStatus("Factory Defaults Restored", "green");
+      }
+    }
+
+
     const baseNvs = 130;
     const headerRow = document.getElementById('header-row');
     const matrixBody = document.getElementById('matrix-body');
@@ -200,26 +169,11 @@ extern const char myRTServoLedsConfig_html[]=R"???(
       }
     });
 
-    function restoreDefaults() {
-      setStatus("Restoring Factory Defaults", "orange");
-      const confirmAction = confirm("Are you sure you want to restore all NVS to their default settings?");
-    
-      if (confirmAction) {
-        for (let i = 0; i < 16;i++) {
-          NVSTable[baseNvs + i] = 1;
-          document.querySelector(`input[name="nvs_row_${i}"][value="1"]`).checked = true;
-        }
-        saveNvsValues();
-        
-        setStatus("Factory Defaults Restored", "green");
-      }
-    }
 
-    function setStatus(text, color) {
-      const statusDiv = document.getElementById("status");
-      statusDiv.style.color = color;
-      statusDiv.innerText = text;
-    }
+
+// this is the end of the jss and contains any functions that need to be added to the window
+
+    setupTooltips(tooltips);
 
     window.restoreDefaults = restoreDefaults;
     window.setStatus = setStatus;
@@ -227,10 +181,7 @@ extern const char myRTServoLedsConfig_html[]=R"???(
 
 </script>
 
-
-)???";
-
-
+<!--
 /*
 NOTES:
 
@@ -242,6 +193,5 @@ Servo 2 = NVS[131]
 ...
 
 */
+-->
 
-#endif // MYRTSERVOLEDSCONFIG.HTML_CPP
-#endif

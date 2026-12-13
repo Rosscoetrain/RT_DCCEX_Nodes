@@ -27,16 +27,16 @@ STEALTH(
     pinMode(S_6_PIN ,OUTPUT);
     pinMode(S_7_PIN ,OUTPUT);
     pinMode(S_8_PIN ,OUTPUT);
-    pinMode(S_9_PIN ,OUTPUT);
-    pinMode(S_10_PIN ,OUTPUT);
-    pinMode(S_11_PIN ,OUTPUT);
-    pinMode(S_12_PIN ,OUTPUT);
-    pinMode(S_13_PIN ,OUTPUT);
-    pinMode(S_14_PIN ,OUTPUT);
-    pinMode(S_15_PIN ,OUTPUT);
-    pinMode(S_16_PIN ,OUTPUT);
+//    pinMode(S_9_PIN ,OUTPUT);
+//    pinMode(S_10_PIN ,OUTPUT);
+//    pinMode(S_11_PIN ,OUTPUT);
+//    pinMode(S_12_PIN ,OUTPUT);
+//    pinMode(S_13_PIN ,OUTPUT);
+//    pinMode(S_14_PIN ,OUTPUT);
+//    pinMode(S_15_PIN ,OUTPUT);
+//    pinMode(S_16_PIN ,OUTPUT);
 )
-PARSE("<D SHARE>")
+//PARSE("<D SHARE>")
 HAL(NVSMap,1000)  // maps over nvs0..255
 DONE
 
@@ -69,21 +69,21 @@ https://discord.com/channels/713189617066836079/1520043886083313674/153374382021
 
 #ifdef DCCEX_NODE_NANO_SIGNAL
 #define S_1_PIN 6           // D3 arduino nano
-#define S_1_PIN 7           // D4
-#define S_2_PIN 8           // D5
-#define S_2_PIN 9           // D6
-#define S_3_PIN 10          // D7
-#define S_3_PIN 17          // D8
-#define S_4_PIN 18          // D9
-#define S_4_PIN 21          // D10
-#define S_5_PIN 38          // D11
-#define S_5_PIN 47          // D12
-#define S_6_PIN 48          // D13
-#define S_6_PIN 1           // A0
-#define S_7_PIN 3           // A2
-#define S_7_PIN 4           // A3
-#define S_8_PIN 11          // A4
-#define S_8_PIN 12          // A5
+#define S_2_PIN 7           // D4
+#define S_3_PIN 8           // D5
+#define S_4_PIN 9           // D6
+#define S_5_PIN 10          // D7
+#define S_6_PIN 17          // D8
+#define S_7_PIN 18          // D9
+#define S_8_PIN 21          // D10
+#define S_9_PIN 38          // D11
+#define S_10_PIN 47          // D12
+#define S_11_PIN 48          // D13
+#define S_12_PIN 1           // A0
+#define S_13_PIN 3           // A2
+#define S_14_PIN 4           // A3
+#define S_15_PIN 11          // A4
+#define S_16_PIN 12          // A5
 #endif
 
 #if defined(DCCEX_NODE_SIGNAL) || defined(DCCEX_NODE_NANO_SIGNAL)
@@ -131,7 +131,7 @@ ELSE
 IFGTE(1003, 3)
 ELSE
 IFGTE(1003, 2)                      // three aspect
-SIGNAL(S_7_PIN, S_8_PIN, S_9_PIN)
+//SIGNAL(S_7_PIN, S_8_PIN, S_9_PIN)
 ELSE
 IFGTE(1003, 1)                      // two aspect
 SIGNAL(S_5_PIN, S_6_PIN, 0)
@@ -146,7 +146,7 @@ ELSE
 IFGTE(1004, 3)
 ELSE
 IFGTE(1004, 2)                      // three aspect
-SIGNAL(S_10_PIN, S_11_PIN, S_12_PIN)
+//SIGNAL(S_10_PIN, S_11_PIN, S_12_PIN)
 ELSE
 IFGTE(1004, 1)                      // two aspect
 SIGNAL(S_7_PIN, S_8_PIN, 0)
@@ -161,10 +161,10 @@ ELSE
 IFGTE(1005, 3)
 ELSE
 IFGTE(1005, 2)                      // three aspect
-SIGNAL(S_13_PIN, S_14_PIN, S_15_PIN)
+//SIGNAL(S_13_PIN, S_14_PIN, S_15_PIN)
 ELSE
 IFGTE(1005, 1)                      // two aspect
-SIGNAL(S_9_PIN, S_10_PIN, 0)
+//SIGNAL(S_9_PIN, S_10_PIN, 0)
 ENDIF
 
 // Signal 6
@@ -179,7 +179,7 @@ IFGTE(1006, 2)                      // three aspect
 //SIGNAL(S__PIN, S__PIN, S__PIN)
 ELSE
 IFGTE(1006, 1)                      // two aspect
-SIGNAL(S_11_PIN, S_12_PIN, 0)
+//SIGNAL(S_11_PIN, S_12_PIN, 0)
 ENDIF
 
 // Signal 7
@@ -194,7 +194,7 @@ IFGTE(1007, 2)                      // three aspect
 //SIGNAL(S__PIN, S__PIN, S__PIN)
 ELSE
 IFGTE(1007, 1)                      // two aspect
-SIGNAL(S_13_PIN, S_14_PIN, 0)
+//SIGNAL(S_13_PIN, S_14_PIN, 0)
 ENDIF
 
 // Signal 8
@@ -209,7 +209,7 @@ IFGTE(1008, 2)                      // three aspect
 //SIGNAL(S__PIN, S__PIN, S__PIN)
 ELSE
 IFGTE(1008, 1)                      // two aspect
-SIGNAL(S_15_PIN, S_16_PIN, 0)
+//SIGNAL(S_15_PIN, S_16_PIN, 0)
 ENDIF
 
 

@@ -1,6 +1,6 @@
 /*
  *
- * @file myRTJssStandardFunctions.h
+ * @file myRTJssStandardFunctions.js
  *
  */
 
@@ -9,20 +9,38 @@
  *
  */
 
-#ifndef MYRTJSSSTANDARDFUNCTIONS_H
-#define MYRTJSSSTANDARDFUNCTIONS_H
+function saveBaseAddressOnly(id = 0) {
 
-R"JSSSF(
-function saveBaseAddressOnly() {
-  const baseAddress = parseInt(document.getElementById("baseAddress").value.trim());
+  const elementId = id !== 0 ? `baseAddress${id}` : "baseAddress";
+  const baseAddress = parseInt(document.getElementById(elementId).value.trim(), 10);
+
+//  const baseAddress = parseInt(document.getElementById("base").value.trim());
   if (!baseAddress) {
       setStatus("Please enter a Base Address.", "red");
       return;
   }
   setStatus("Saving Base Address...", "orange");
-  NVSTable[0] = baseAddress;
+  NVSTable[id] = baseAddress;
   saveNvsValues();
 }
+
+
+function saveBaseI2CAddressOnly(id = 0) {
+
+  const elementId = id !== 0 ? `baseI2CAddress${id}` : "baseAddress";
+  const baseAddress = parseInt(document.getElementById(elementId).value.trim(), 10);
+
+//  const baseAddress = parseInt(document.getElementById("base").value.trim());
+  if (!baseAddress) {
+      setStatus(`Please enter a Base I2C Address for sensor group ${id}.`, "red");
+      return;
+  }
+  setStatus("Saving Base Address...", "orange");
+  NVSTable[id + 2] = baseAddress;
+  saveNvsValues();
+}
+
+
 
 function setStatus(text, color) {
   const statusDiv = document.getElementById("status");
@@ -33,6 +51,19 @@ function setStatus(text, color) {
 function loadNvsValue(nvs) {
   return NVSTable[nvs] ?? 0;
 }
+
+
+function setStatus(text, color) {
+  const statusDiv = document.getElementById("status");
+  statusDiv.style.color = color;
+  statusDiv.innerText = text;
+}
+
+function loadNvsValue(nvs) {
+  return NVSTable[nvs] ?? 0;
+}
+
+
 
 function showCustomConfirm(message) {
   return new Promise((resolve) => {
@@ -90,8 +121,9 @@ function setupTooltips(tooltipsList) {
       NVSBootNeeded[item.nvs] = item.bootReq;
     }
 
+    console.log(item.id);
+
     const element = document.getElementById(item.id);
-    const wrapper = document.getElementById(`wrapper-${item.id}`);
 
     if (element) {
       // If the type matches an entry in DROPDOWN_MAP and element has no options yet
@@ -117,8 +149,10 @@ function setupTooltips(tooltipsList) {
       }
     }
 
+    const wrapper = document.getElementById(`wrapper-${item.id}`);
     // Tooltip wrapper attribute is still set regardless of nvs presence
     if (wrapper) {
+      console.log(item.text);
       wrapper.setAttribute('data-tooltip', item.text);
     }
   });
@@ -135,10 +169,40 @@ function sendCommand(command) {
     if (!response.ok) throw new Error('HTTP ' + response.status);
     return response.text();
   })
-  .catch(err => console.error('Failed to save roster:', err));
+  .catch(err => console.error('Failed to send command:', err));
   return command;
 }
 
-)JSSSF"
 
-#endif // MYRTJSSSTANDARDFUNCTIONS_H
+
+const helpOverlay = document.getElementById('help-overlay');
+const helpLink = document.querySelector('#help_link a');
+const helpClose = document.getElementById('help-close');
+
+if (helpOverlay && helpLink && helpClose) {
+  function closeHelpOverlay() {
+    helpOverlay.classList.add('hidden');
+    helpLink.focus();
+  }
+
+  helpLink.addEventListener('click', function(event) {
+    event.preventDefault();
+    helpOverlay.classList.remove('hidden');
+    helpClose.focus();
+  });
+
+  helpClose.addEventListener('click', closeHelpOverlay);
+  helpOverlay.addEventListener('click', function(event) {
+    if (event.target === helpOverlay) {
+      closeHelpOverlay();
+    }
+  });
+/*
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && !helpOverlay.classList.contains('hidden')) {
+      closeHelpOverlay();
+    }
+  });
+*/
+
+}

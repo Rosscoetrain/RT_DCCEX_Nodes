@@ -60,7 +60,7 @@ The configuration file for DCC-EX Command Station
 //#define MOTOR_SHIELD_TYPE STANDARD_MOTOR_SHIELD
 #ifndef DCCEX_NODE
 //#define MOTOR_SHIELD_TYPE EXCSB1
-#define MOTOR_SHIELD_TYPE EXCSB1_WITH_EX8874
+//#define MOTOR_SHIELD_TYPE EXCSB1_WITH_EX8874
 #endif
 
 
@@ -256,7 +256,7 @@ The configuration file for DCC-EX Command Station
 // DISABLE_DIAG
 //
 // #define DISABLE_DIAG
-// #define ENABLE_DIAG
+#define ENABLE_DIAG
 
 /////////////////////////////////////////////////////////////////////////////////////
 // REDEFINE WHERE SHORT/LONG ADDR break is. According to NMRA the last short address
@@ -395,3 +395,5 @@ The configuration file for DCC-EX Command Station
 // That is described further above.
 //
 /////////////////////////////////////////////////////////////////////////////////////
+
+

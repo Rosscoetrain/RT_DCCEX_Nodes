@@ -1,0 +1,29 @@
+
+static void create(VPIN firstVpin, int nPins, uint8_t firstGpioPin, uint8_t firstLedcChannel = 8) {
+    // Check if firstGpioPin is one of the allowed pins: 13, 16, 17, 18, 21, 22, 25, 26 or 32
+    switch (firstGpioPin) {
+        case 13:
+        case 16:
+        case 17:
+        case 18:
+        case 21:
+        case 22:
+        case 25:
+        case 26:
+        case 32:
+            break; // Valid pin, proceed to next checks
+        default:
+            DIAG(F("!!Invalid firstGpioPin: %d!!"), firstGpioPin);
+            return;
+    }
+
+    if (nPins < 1 || nPins > 2 || firstLedcChannel + nPins > 16) {
+        DIAG(F("!!firstVpin: %d nPins: %d firstLedcChannel : %d error!!"), firstVpin, nPins, firstLedcChannel);
+        return;
+    }
+
+    if (checkNoOverlap(firstVpin, nPins)) {
+        new ServoESP(firstVpin, nPins, firstGpioPin, firstLedcChannel);
+    }
+}
+

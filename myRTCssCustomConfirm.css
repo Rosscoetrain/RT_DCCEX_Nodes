@@ -1,6 +1,6 @@
 /*
  *
- * @file myRTCssCustomConfirm.h
+ * @file myRTCssCustomConfirm.css
  *
  */
 
@@ -9,10 +9,6 @@
  *
  */
 
-#ifndef MYRTCSSCUSTOMCONFIRM_H
-#define MYRTCSSCUSTOMCONFIRM_H
-
-R"CSSCUSTOMCONFIRM(
 /* The dim overlay covering the full screen */
 .confirm-overlay {
   position: fixed;
@@ -87,6 +83,27 @@ R"CSSCUSTOMCONFIRM(
   border: 2px solid #ccc;
 }
 
-)CSSCUSTOMCONFIRM"
+.help-dialog {
+  position: relative;
+  text-align: left;
+}
 
-#endif // MYRTCSSCUSTOMCONFIRM_H
+.help-dialog h2 {
+  margin-top: 0;
+  padding-right: 2rem;
+}
+
+.help-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+

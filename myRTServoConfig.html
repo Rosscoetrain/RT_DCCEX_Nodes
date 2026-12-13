@@ -1,32 +1,27 @@
+<!--
 /*
  *
- * @file myRTMasterConfig.html.cpp
+ * @file myRTServoConfig.html.cpp
  *
  */
 
  /*
  *  © 2026 Ross Scanlon
  *
- */
-
-#ifndef MYRTMASTERCONFIG_HTML_CPP
-#define MYRTMASTERCONFIG_HTML_CPP
-
-
-#ifdef DCCEX_NODE_MASTER
-#include <Arduino.h>
-
-extern const char myRTMasterConfig_html[]=R"HEAD(
-<style>
-)HEAD"
-
 #include "myRTCssTooltips.h"
 
 #include "myRTCssNvs.h"
 
 #include "myRTCssCustomConfirm.h"
+ */
+-->
 
-R"HTML(
+<style>
+
+<!--%%%INCLUDE myRTCssTooltips.css INCLUDE%%%-->
+<!--%%%INCLUDE myRTCssNvs.css INCLUDE%%%-->
+<!--%%%INCLUDE myRTCssCustomConfirm.css INCLUDE%%%-->
+
 </style>
 
 <div id="custom-confirm-overlay" class="confirm-overlay hidden">
@@ -36,6 +31,21 @@ R"HTML(
       <button id="confirm-cancel-btn" class="btn btn-cancel">No</button>
       <button id="confirm-ok-btn" class="btn btn-ok">Yes</button>
     </div>
+  </div>
+</div>
+
+<div id="help-overlay" class="confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="confirm-box help-dialog">
+    <button id="help-close" class="help-close" type="button" aria-label="Close help">&times;</button>
+
+<!-- put the help text and title here.-->
+
+    <h2 id="help-title">RT Servo Help</h2>
+    <p></p>
+    <p></p>
+    <p>For detailed RT Servo documentation, open the online help:</p>
+    <a href="https://rosscoe.com" target="_blank" rel="noopener noreferrer">RT Servo Help</a>
+<!-- end of help dialog -->
   </div>
 </div>
 
@@ -97,35 +107,44 @@ R"HTML(
     <div id="status"></div>
     <div id="help_link"><a href="https://rosscoe.com" target="new">Help</a></div>
 </div>
-)HTML"
 
 
-R"JSS1(
 <script>
 (function() {
 
 // Define the tooltip array with id matching criteria
   const tooltips = [
     { id: 'base', text: 'Set the base address for your DCC-EX node.' },
+    { id: 'servo', text: 'Choose the servo (1 to 16) to configure.'},
+    { id: 'activePos', text: 'Set the throw position travel limit active/thrown.'},
+    { id: 'inactivePos', text: 'Set the closed position travel limit inactive/closed.'},
+    { id: 'profile', text: 'Select the movement speed profile or physics behaviour for the servo motor hardware.'},
+    { id: 'description', text: 'Enter a description for this turnout (optional).'}
   ];
+//java script variables need to go in the section above
 
-)JSS1"
+<!--%%%INCLUDE myRTJssStandardFunctions.js INCLUDE%%%-->
 
-//java script variables need to go in the JSS1 section above
-
-#include "myRTJssStandardFunctions.h"
-
-//node specific functions go in the JSS2 section below
+//node specific functions go in the section below
 
 //after NVSTable[0] = 1; add applicable values for the defaults
 
-R"JSS2(
 async function restoreDefaults() {
   setStatus("Restoring Factory Defaults", "orange");
   const confirmAction = await showCustomConfirm("Are you sure you want to restore all NVS to their default settings?");
   if (confirmAction) {
     NVSTable[0] = 1;
-
+    for (let i = 1; i <= 16;i++) {
+      NVSTable[1 + (i - 1) * 4] = 250;
+      NVSTable[2 + (i - 1) * 4] = 150;
+      NVSTable[3 + (i - 1) * 4] = 3;
+      NVSTable[4 + (i - 1) * 4] = "Turnout " + i;
+      document.getElementById("outputNum").value = 1;
+      document.getElementById("activePos").value = NVSTable[1];
+      document.getElementById("inactivePos").value = NVSTable[2];
+      document.getElementById('profile').selectedIndex = NVSTable[3];
+      document.getElementById("description").value = NVSTable[4];
+    }
     console.log("Defaults restored successfully.");
     saveNvsValues();
     setStatus("Factory Defaults Restored", "green");
@@ -136,32 +155,89 @@ async function restoreDefaults() {
 
 function loadSelectNvsValues(i) {
   let offset = (i - 1) * 4;
+  let activePos = loadNvsValue(offset + 1);
+  let inactivePos = loadNvsValue(offset + 2);
+  let profile = loadNvsValue(offset + 3);
   let description = loadNvsValue(offset + 4);
 
+  document.getElementById("activePos").value = activePos;
+  document.getElementById("inactivePos").value = inactivePos;
+  document.getElementById("profile").value = profile;
   document.getElementById("description").value = description;
 }
+
+// Initialise the 16 layout outputs
+for (let i = 1; i <= 16; i++) {
+  let opt = document.createElement("option");
+  opt.value = i;
+  opt.innerText = "Servo " + i;
+  document.getElementById("outputNum").appendChild(opt);
+  NVSBootNeeded[1 + (i - 1) * 4] = true;
+  NVSBootNeeded[2 + (i - 1) * 4] = true;
+  NVSBootNeeded[3 + (i - 1) * 4] = true;
+  NVSBootNeeded[4 + (i - 1) * 4] = true;
+}
+
+document.getElementById("outputNum").value = 1;
+loadSelectNvsValues(1);
+
+// Event Bindings
+document.getElementById("outputNum").addEventListener('change', function() {
+  let currentNvs = parseInt(document.getElementById("outputNum").value, 10);
+  console.log("currenNvs " + currentNvs);
+  loadSelectNvsValues(currentNvs);
+});
+
+document.getElementById("activePos").addEventListener('change', function() {
+  let currentNvs = parseInt(document.getElementById("outputNum").value, 10);
+  NVSTable[1 + (currentNvs - 1) * 4] = parseInt(document.getElementById("activePos").value, 10);
+  window.setConfigPanelDirty(true);
+});
+
+document.getElementById("inactivePos").addEventListener('change', function() {
+  let currentNvs = parseInt(document.getElementById("outputNum").value, 10);
+  NVSTable[2 + (currentNvs - 1) * 4] = parseInt(document.getElementById("inactivePos").value, 10);
+  window.setConfigPanelDirty(true);
+});
+
+document.getElementById("profile").addEventListener('change', function() {
+  let currentNvs = parseInt(document.getElementById("outputNum").value, 10);
+  NVSTable[3 + (currentNvs - 1) * 4] = parseInt(document.getElementById("profile").value, 10);
+  window.setConfigPanelDirty(true);
+});
+
+document.getElementById("description").addEventListener('input', function() {
+  let currentNvs = parseInt(document.getElementById("outputNum").value, 10);
+  NVSTable[4 + (currentNvs - 1) * 4] = document.getElementById("description").value;
+  window.setConfigPanelDirty(true);
+});
 
 // Setup baseline interface fields
   setStatus(" ", "black");
   NVSBootNeeded[0] = true;
 
   document.getElementById("baseAddress").value = NVSTable[0];
-
-)JSS2"
+  document.getElementById("outputNum").value = 1;
+  document.getElementById("activePos").value = NVSTable[1];
+  document.getElementById("inactivePos").value = NVSTable[2];
+  document.getElementById('profile').selectedIndex = NVSTable[3];
+  document.getElementById("description").value = NVSTable[4];
 
 // this is the end of the jss and contains any functions that need to be added to the window
 
-R"JSSEND(
+  setupTooltips(tooltips);
+
   window.saveBaseAddressOnly = saveBaseAddressOnly;
   window.restoreDefaults = restoreDefaults;
   window.setStatus = setStatus;
 })();
 
 </script>
-)JSSEND";
 
 
 
+
+<!--
 /*
 NOTES:
 
@@ -169,7 +245,7 @@ NVSTable[]
 0 = base address
 1 = Servo 1 active position    100 - 500
 2 = Servo 1 inactive position  100 - 500
-3 = Servo 1 profile            Instant = 0, Fast = 1, Medium = 2, Slow = 3
+3 = Servo 1 profile            Instant = 0, Fast = 1, Medium = 2, Slow = 3, Bounce = 4
 4 = Servo 1 description        "A string value"
 ...
   = Servo 16 active position
@@ -184,6 +260,4 @@ description       = 4 + (servo number - 1) * 4
 
 
 */
-#endif
-
-#endif // MYRTMASTERCONFIG_HTML_CPP
+-->
